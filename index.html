@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Treino — Preparação Física</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0a0a0a;
+      --surface:    #161616;
+      --surface2:   #1e1e1e;
+      --border:     #2a2a2a;
+      --text:       #f0f0f0;
+      --text-muted: #888;
+      --orange:     #f97316;
+      --orange-dim: #7c3a0e;
+      --blue:       #3b82f6;
+      --blue-dim:   #1e3a5f;
+      --green:      #22c55e;
+      --radius:     14px;
+      --radius-sm:  8px;
+    }
+
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+    }
+
+    /* ── HEADER ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10,10,10,0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    .header-sub   { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    .reset-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 36px;
+      touch-action: manipulation;
+      transition: background .15s, color .15s;
+    }
+    .reset-btn:active { background: #333; color: var(--text); }
+
+    /* ── MAIN ── */
+    main { padding: 16px; display: flex; flex-direction: column; gap: 24px; max-width: 500px; margin: 0 auto; }
+
+    /* ── SECTION LABEL ── */
+    .section-label { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .section-label .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .section-label h2 { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .section-ativacao .dot { background: var(--orange); }
+    .section-potencia .dot { background: var(--blue); }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: opacity .2s;
+    }
+    .card.done { opacity: .45; }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-name { font-size: 17px; font-weight: 700; line-height: 1.3; flex: 1; }
+
+    .check-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation;
+      transition: background .2s, border-color .2s;
+    }
+    .check-btn svg { display: none; }
+    .card.done .check-btn { background: var(--green); border-color: var(--green); }
+    .card.done .check-btn svg { display: block; }
+
+    .card-reps { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+    .card-reps strong { color: var(--text); font-weight: 600; }
+
+    .card-note {
+      font-size: 13px; color: var(--text-muted);
+      background: var(--surface2); border-radius: var(--radius-sm);
+      padding: 8px 12px; line-height: 1.5;
+    }
+    .section-ativacao .card-note { border-left: 3px solid var(--orange-dim); }
+    .section-potencia .card-note { border-left: 3px solid var(--blue-dim); }
+
+    /* ── VIDEO TOGGLE BUTTON ── */
+    .video-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; min-height: 52px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: filter .15s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: .02em;
+      gap: 10px;
+    }
+    .video-toggle:active { transform: scale(.97); filter: brightness(.85); }
+    .section-ativacao .video-toggle { background: var(--orange); color: #fff; }
+    .section-potencia .video-toggle { background: var(--blue);   color: #fff; }
+
+    .toggle-label { display: flex; align-items: center; gap: 10px; }
+    .toggle-arrow { font-size: 18px; transition: transform .25s; line-height: 1; }
+    .toggle-arrow.open { transform: rotate(180deg); }
+
+    /* ── INLINE VIDEO WRAPPER ── */
+    .video-wrapper {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .35s cubic-bezier(.4,0,.2,1);
+    }
+    .video-wrapper.open { max-height: 260px; }
+
+    .video-inner {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      background: #000;
+    }
+    .video-inner iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+
+    /* ── ROUND COUNTER ── */
+    .round-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+    }
+    .round-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .round-title  { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .round-total  { font-size: 12px; color: var(--text-muted); }
+
+    .round-controls {
+      display: flex; align-items: center;
+      background: var(--surface2); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .round-btn {
+      background: transparent; border: none; color: var(--text);
+      font-size: 28px; font-weight: 300; cursor: pointer;
+      min-width: 68px; min-height: 68px;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; transition: background .15s;
+      -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .round-btn:active   { background: #333; }
+    .round-btn:disabled { opacity: .25; cursor: default; }
+
+    .round-display { flex: 1; text-align: center; padding: 0 12px; }
+    .round-num   { font-size: 52px; font-weight: 800; line-height: 1; color: var(--blue); display: block; }
+    .round-label { font-size: 11px; color: var(--text-muted); letter-spacing: .06em; text-transform: uppercase; }
+
+    .round-pips { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+    .pip { width: 12px; height: 12px; border-radius: 50%; background: var(--border); transition: background .25s; }
+    .pip.active   { background: var(--blue); }
+    .pip.done-pip { background: var(--green); }
+
+    /* ── COMPLETE BANNER ── */
+    .complete-banner {
+      display: none;
+      background: linear-gradient(135deg, #14532d, #166534);
+      border: 1px solid var(--green);
+      border-radius: var(--radius);
+      padding: 24px 20px; text-align: center;
+    }
+    .complete-banner.show { display: block; }
+    .complete-banner h3 { font-size: 20px; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+    .complete-banner p  { font-size: 14px; color: #86efac; }
+
+    /* ── MOBILIDADE ── */
+    .mob-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .mob-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      background: var(--surface2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .mob-text h3 { font-size: 15px; font-weight: 700; }
+    .mob-text p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .divider { height: 1px; background: var(--border); }
+    .gap { height: 10px; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div>
+      <div class="header-title">Preparação Física</div>
+      <div class="header-sub">Potência &amp; Core</div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">↺ Reiniciar</button>
+  </header>
+
+  <main>
+
+    <!-- MOBILIDADE -->
+    <section>
+      <div class="section-label">
+        <div class="dot" style="background:#a855f7"></div>
+        <h2>Mobilidade</h2>
+      </div>
+      <div class="mob-card">
+        <div class="mob-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+        </div>
+        <div class="mob-text">
+          <h3>Mobilidade Livre</h3>
+          <p>Faça no seu ritmo — sem tempo fixo</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATIVAÇÕES -->
+    <section class="section-ativacao">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h2>Ativações</h2>
+      </div>
+
+      <!-- 1 -->
+      <div class="card" id="card-1">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Reverse Lunge + Kettlebell Halo</div>
+            <button class="check-btn" onclick="toggleDone('card-1')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>12 reps</strong> alternando — 6 por perna</div>
+          <button class="video-toggle" onclick="toggleVideo('v1','oMQwmsTYnyk',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v1">▾</span>
+          </button>
+          <div class="video-wrapper" id="v1">
+            <div class="video-inner">
+              <iframe id="iframe-v1" src="" title="Reverse Lunge + Kettlebell Halo" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 2 -->
+      <div class="card" id="card-2">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Kettlebell Press Bottom Up</div>
+            <button class="check-btn" onclick="toggleDone('card-2')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps">Estabilidade de ombro e ativação de core</div>
+          <div class="card-note">KB invertido (fundo pra cima) — foco em tensão total do corpo</div>
+          <button class="video-toggle" onclick="toggleVideo('v2','x0gWtyBRrWk',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v2">▾</span>
+          </button>
+          <div class="video-wrapper" id="v2">
+            <div class="video-inner">
+              <iframe id="iframe-v2" src="" title="Kettlebell Press Bottom Up" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 3 -->
+      <div class="card" id="card-3">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Wave Unload</div>
+            <button class="check-btn" onclick="toggleDone('card-3')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>5 repetições</strong></div>
+          <div class="card-note">Animal Flow — flexão e extensão completa da coluna</div>
+          <button class="video-toggle" onclick="toggleVideo('v3','pNKvm3YZxSI',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v3">▾</span>
+          </button>
+          <div class="video-wrapper" id="v3">
+            <div class="video-inner">
+              <iframe id="iframe-v3" src="" title="Wave Unload" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 4 -->
+      <div class="card" id="card-4">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Crab Reach</div>
+            <button class="check-btn" onclick="toggleDone('card-4')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>3 reps</strong> cada lado — total 6</div>
+          <div class="card-note">Animal Flow — mobilidade torácica e estabilidade de quadril</div>
+          <button class="video-toggle" onclick="toggleVideo('v4','GzeyBUJdWw0',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v4">▾</span>
+          </button>
+          <div class="video-wrapper" id="v4">
+            <div class="video-inner">
+              <iframe id="iframe-v4" src="" title="Crab Reach" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- POTÊNCIA -->
+    <section class="section-potencia">
+      <div class="section-label">
+        <div class="dot"></div>
+        <h2>Bloco de Potência e Core</h2>
+      </div>
+
+      <!-- ROUND COUNTER -->
+      <div class="round-box">
+        <div class="round-header">
+          <span class="round-title">Rounds</span>
+          <span class="round-total">Meta: 3 rounds</span>
+        </div>
+        <div class="round-controls">
+          <button class="round-btn" id="btn-minus" onclick="changeRound(-1)" aria-label="Voltar round" disabled>−</button>
+          <div class="round-display">
+            <span class="round-num" id="round-num">0</span>
+            <span class="round-label">round atual</span>
+          </div>
+          <button class="round-btn" id="btn-plus" onclick="changeRound(1)" aria-label="Próximo round">+</button>
+        </div>
+        <div class="round-pips">
+          <div class="pip" id="pip-1"></div>
+          <div class="pip" id="pip-2"></div>
+          <div class="pip" id="pip-3"></div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 5 -->
+      <div class="card" id="card-5">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Kettlebell Swing</div>
+            <button class="check-btn" onclick="toggleDone('card-5')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>12 repetições</strong></div>
+          <div class="card-note">
+            Mínimo <strong style="color:var(--text)">20 kg</strong> — ideal 24–32 kg<br>
+            Se só tiver KB leve, use 2
+          </div>
+          <button class="video-toggle" onclick="toggleVideo('v5','bDCeXbMJVNs',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v5">▾</span>
+          </button>
+          <div class="video-wrapper" id="v5">
+            <div class="video-inner">
+              <iframe id="iframe-v5" src="" title="Kettlebell Swing" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 6 -->
+      <div class="card" id="card-6">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Thruster</div>
+            <button class="check-btn" onclick="toggleDone('card-6')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>10–12 repetições</strong></div>
+          <div class="card-note">2 kettlebells ou 2 halteres de <strong style="color:var(--text)">10–12 kg</strong> cada lado</div>
+          <button class="video-toggle" onclick="toggleVideo('v6','y0QfDZvoJcQ',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v6">▾</span>
+          </button>
+          <div class="video-wrapper" id="v6">
+            <div class="video-inner">
+              <iframe id="iframe-v6" src="" title="Thruster" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gap"></div>
+
+      <!-- 7 -->
+      <div class="card" id="card-7">
+        <div class="card-body">
+          <div class="card-top">
+            <div class="card-name">Chute Lateral (Side Kick)</div>
+            <button class="check-btn" onclick="toggleDone('card-7')" aria-label="Marcar como feito">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-reps"><strong>10–12 repetições</strong></div>
+          <div class="card-note">Lento e controlado — foco no core, não na velocidade</div>
+          <button class="video-toggle" onclick="toggleVideo('v7','2rWXlBmZ9Ks',this)" aria-expanded="false">
+            <span class="toggle-label">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+              Ver demonstração
+            </span>
+            <span class="toggle-arrow" id="arrow-v7">▾</span>
+          </button>
+          <div class="video-wrapper" id="v7">
+            <div class="video-inner">
+              <iframe id="iframe-v7" src="" title="Chute Lateral" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="complete-banner" id="complete-banner">
+        <h3>Treino Concluído!</h3>
+        <p>3 rounds finalizados. Ótimo trabalho.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ── VIDEO TOGGLE ──────────────────────────────────────────
+    // Tracks which video is open so we can close it before opening another
+    let openVideoId = null;
+
+    function toggleVideo(wrapperId, ytId, btn) {
+      const wrapper = document.getElementById(wrapperId);
+      const iframe  = document.getElementById('iframe-' + wrapperId);
+      const arrow   = document.getElementById('arrow-'   + wrapperId);
+      const isOpen  = wrapper.classList.contains('open');
+
+      // Close any currently open video (stop playback)
+      if (openVideoId && openVideoId !== wrapperId) {
+        const prevWrapper = document.getElementById(openVideoId);
+        const prevIframe  = document.getElementById('iframe-' + openVideoId);
+        const prevArrow   = document.getElementById('arrow-'  + openVideoId);
+        prevWrapper.classList.remove('open');
+        prevIframe.src = '';
+        prevArrow.classList.remove('open');
+      }
+
+      if (isOpen) {
+        // Close this one
+        wrapper.classList.remove('open');
+        iframe.src = '';
+        arrow.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        openVideoId = null;
+      } else {
+        // Open this one
+        wrapper.classList.add('open');
+        iframe.src = 'https://www.youtube.com/embed/' + ytId
+          + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+        arrow.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        openVideoId = wrapperId;
+
+        // Scroll the card into view smoothly after transition
+        setTimeout(() => {
+          wrapper.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      }
+    }
+
+    // ── DONE TOGGLE ──────────────────────────────────────────
+    function toggleDone(cardId) {
+      document.getElementById(cardId).classList.toggle('done');
+    }
+
+    // ── ROUND COUNTER ─────────────────────────────────────────
+    let currentRound = 0;
+    const MAX = 3;
+
+    function changeRound(delta) {
+      const next = currentRound + delta;
+      if (next < 0 || next > MAX) return;
+      currentRound = next;
+      updateRoundUI(delta);
+    }
+
+    function updateRoundUI(delta) {
+      document.getElementById('round-num').textContent = currentRound;
+      document.getElementById('btn-minus').disabled = currentRound <= 0;
+      document.getElementById('btn-plus').disabled  = currentRound >= MAX;
+
+      for (let i = 1; i <= 3; i++) {
+        const pip = document.getElementById('pip-' + i);
+        pip.className = 'pip';
+        if      (i < currentRound)  pip.classList.add('done-pip');
+        else if (i === currentRound) pip.classList.add('active');
+      }
+
+      document.getElementById('complete-banner').classList.toggle('show', currentRound >= MAX);
+
+      // Auto-uncheck power block cards when advancing to a new round
+      if (delta === 1 && currentRound > 1) {
+        ['card-5','card-6','card-7'].forEach(id => {
+          document.getElementById(id).classList.remove('done');
+        });
+      }
+    }
+
+    // ── RESET ALL ─────────────────────────────────────────────
+    function resetAll() {
+      // Close any open video
+      if (openVideoId) {
+        document.getElementById(openVideoId).classList.remove('open');
+        document.getElementById('iframe-' + openVideoId).src = '';
+        document.getElementById('arrow-'  + openVideoId).classList.remove('open');
+        openVideoId = null;
+      }
+      // Uncheck all cards
+      for (let i = 1; i <= 7; i++) {
+        document.getElementById('card-' + i).classList.remove('done');
+      }
+      // Reset rounds
+      currentRound = 0;
+      updateRoundUI(0);
+    }
+  </script>
+
+</body>
+</html>
